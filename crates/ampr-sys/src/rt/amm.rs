@@ -893,11 +893,11 @@ pub unsafe fn ampr_amm_cb_remap_into_prt(
 }
 
 pub unsafe fn ampr_amm_cb_unmap_to_prt(cb: Cb, va: u64, size: u64) -> c_int {
-    unsafe {
-        append(cb, true, |d, o| {
-            ammWriteUnmapToPrtCommand(d.cast(), va, size, o)
-        })
+    let rc = unsafe { ampr_amm_cb_unmap(cb, va, size as usize) };
+    if rc != 0 {
+        return rc;
     }
+    unsafe { ampr_amm_cb_map_as_prt(cb, va, size) }
 }
 
 // ---- measure helpers --------------------------------------------------------
